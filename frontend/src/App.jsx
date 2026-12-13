@@ -14,6 +14,7 @@ function App() {
     <div style={{ padding: 24 }}>
       <h1>Coffee Inventory</h1>
       <p>Backend: {status}</p>
+       <p>Frontend: {status}</p>
     </div>
   );
 }
