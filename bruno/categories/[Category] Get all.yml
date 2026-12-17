@@ -1,0 +1,40 @@
+info:
+  name: "[Category] Get all"
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/categories"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function () {
+          expect(res.status).to.equal(200);
+        });
+
+        test("success is true and message is Success", function () {
+          expect(res.body.success).to.equal(true);
+          expect(res.body.message).to.equal("Success");
+        });
+
+        test("returns 5 categories", function () {
+          expect(res.body.data).to.be.an("array").with.lengthOf(6);
+        });
+
+        test("each category has id and name", function () {
+          res.body.data.forEach((c) => {
+            expect(c).to.have.property("id");
+            expect(c).to.have.property("name");
+          });
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
