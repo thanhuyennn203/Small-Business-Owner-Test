@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { DEFAULT_LIMIT, DEFAULT_PAGE } from '../../../constants/pagination';
 import { getCategories } from '../../../services/categoryService';
 
@@ -29,7 +29,7 @@ export function useCategories() {
       .catch((err) => {
         if (isCancelled) return;
         setCategories([]);
-        setError(err.message || 'Failed to load categories');
+        setError(err);
       })
       .finally(() => {
         if (isCancelled) return;
@@ -41,18 +41,18 @@ export function useCategories() {
     };
   }, [page, limit, refreshTick]);
 
-  const handlePageChange = (nextPage, nextLimit) => {
+  const handlePageChange = useCallback((nextPage, nextLimit) => {
     setIsLoading(true);
     setError(null);
     setPage(nextPage);
     setLimit(nextLimit);
-  };
+  }, []);
 
-  const refetch = () => {
+  const refetch = useCallback(() => {
     setIsLoading(true);
     setError(null);
     setRefreshTick((prev) => prev + 1);
-  };
+  }, []);
 
   return {
     categories,

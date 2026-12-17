@@ -1,44 +1,64 @@
 import { ReloadOutlined } from '@ant-design/icons';
-import { Alert, Button, Card, Result, Space, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Space, Tag } from 'antd';
+import { EmptyState } from '../../../components/common/EmptyState';
+import { ErrorState } from '../../../components/common/ErrorState';
+import { PageLoader } from '../../../components/common/PageLoader';
+import { PageHeader } from '../../../components/layout/PageHeader';
 import { CategoryTable } from '../components/CategoryTable';
 import { useCategories } from '../hooks/useCategories';
 
-const { Title, Text } = Typography;
 const IS_MOCK_MODE = import.meta.env.VITE_USE_MOCK === 'true';
 
 export function CategoriesPage() {
   const { categories, meta, isLoading, error, handlePageChange, refetch } = useCategories();
 
-  return (
-    <div style={{ maxWidth: 960, margin: '0 auto', padding: '32px 24px' }}>
-      <Space orientation="vertical" size="large" style={{ width: '100%' }}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 12,
-          }}
-        >
-          <div>
-            <Title level={3} style={{ margin: 0 }}>
-              Categories
-            </Title>
-            <Text type="secondary">
-              Boba Tea&amp;Coffee — Sample GET /api/categories implementation
-            </Text>
-          </div>
+  const renderContent = () => {
+    if (error) {
+      return <ErrorState title="Failed to load categories" error={error} onRetry={refetch} />;
+    }
 
-          <Space>
-            <Tag color={IS_MOCK_MODE ? 'gold' : 'green'}>
-              {IS_MOCK_MODE ? 'Mock Mode' : 'Live API Mode'}
-            </Tag>
-            <Button type="primary" icon={<ReloadOutlined />} onClick={refetch} loading={isLoading}>
-              Refresh
-            </Button>
-          </Space>
-        </div>
+    if (isLoading && categories.length === 0) {
+      return <PageLoader />;
+    }
+
+    if (!isLoading && meta.total === 0) {
+      return (
+        <EmptyState description="No categories found" actionText="Reload" onAction={refetch} />
+      );
+    }
+
+    return (
+      <CategoryTable
+        categories={categories}
+        meta={meta}
+        isLoading={isLoading}
+        onPageChange={handlePageChange}
+      />
+    );
+  };
+
+  return (
+    <div style={{ maxWidth: 1040, margin: '0 auto' }}>
+      <Space orientation="vertical" size="large" style={{ width: '100%' }}>
+        <PageHeader
+          title="Categories"
+          description="Manage ingredient categories — Sample GET /api/categories implementation"
+          actions={
+            <>
+              <Tag color={IS_MOCK_MODE ? 'gold' : 'green'}>
+                {IS_MOCK_MODE ? 'Mock Mode' : 'Live API Mode'}
+              </Tag>
+              <Button
+                type="primary"
+                icon={<ReloadOutlined />}
+                onClick={refetch}
+                loading={isLoading}
+              >
+                Refresh
+              </Button>
+            </>
+          }
+        />
 
         {IS_MOCK_MODE && (
           <Alert
@@ -49,27 +69,7 @@ export function CategoriesPage() {
           />
         )}
 
-        <Card>
-          {error ? (
-            <Result
-              status="error"
-              title="Failed to load categories"
-              subTitle={error}
-              extra={
-                <Button type="primary" onClick={refetch}>
-                  Try Again
-                </Button>
-              }
-            />
-          ) : (
-            <CategoryTable
-              categories={categories}
-              meta={meta}
-              isLoading={isLoading}
-              onPageChange={handlePageChange}
-            />
-          )}
-        </Card>
+        <Card>{renderContent()}</Card>
       </Space>
     </div>
   );

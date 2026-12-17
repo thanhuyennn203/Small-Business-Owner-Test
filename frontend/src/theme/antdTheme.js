@@ -15,6 +15,16 @@ export const antdTheme = {
     fontFamily: "'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   },
   components: {
+    Layout: {
+      siderBg: '#FFFFFF',
+      headerBg: '#FFFFFF',
+      bodyBg: '#FAF6F0',
+    },
+    Menu: {
+      itemSelectedBg: '#E7D7C1',
+      itemSelectedColor: '#8C1C13',
+      itemHoverBg: '#F5EDE2',
+    },
     Table: {
       headerBg: '#F5EDE2',
       headerColor: '#735751',
