@@ -1,0 +1,42 @@
+info:
+  name: get category by id
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://localhost:5000/api/categories/5
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('returns 200 with the requested category', function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(200);
+          expect(body.success).to.equal(true);
+          expect(body.data.id).to.equal(1);
+          expect(body.meta).to.equal(null);
+        });
+
+        test('category has required fields', function () {
+          expect(res.getBody().data).to.have.all.keys(
+            'id', 'name'
+          );
+        });
+
+        test('returns 404 when category not found', function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(404);
+          expect(body.success).to.equal(false);
+          expect(body.data).to.equal(null);
+          expect(body.message).to.equal('Category not found');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
