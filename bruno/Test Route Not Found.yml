@@ -1,0 +1,34 @@
+info:
+  name: Test Route Not Found
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://127.0.0.1:5000/api/not-found
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status code is 404", function () {
+            expect(res.getStatus()).to.equal(404);
+        });
+
+        test("Error response structure", function () {
+            const body = res.getBody();
+
+            expect(body.success).to.equal(false);
+            expect(body.message).to.equal('Route not found');
+        });
+        test("Errors is an empty array", function () {
+            expect(res.getBody().errors).to.deep.equal([]);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
